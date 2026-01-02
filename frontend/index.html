@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Morse Code System</title>
+    <style>
+        :root {
+            --primary: #0066cc;
+            --secondary: #004488;
+            --accent: #00cc88;
+            --warning: #ff9900;
+            --danger: #ff3333;
+            --dark: #1a1a2e;
+            --darker: #0f0f1a;
+            --light: #e6f2ff;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        
+        h1 {
+            color: var(--accent);
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 0 2px 10px rgba(0, 204, 136, 0.3);
+        }
+        
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(0, 102, 204, 0.3);
+        }
+        
+        h3 {
+            color: var(--accent);
+            margin: 15px 0 10px 0;
+        }
+        
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--danger);
+            animation: pulse 2s infinite;
+        }
+        
+        .status-dot.connected {
+            background: var(--accent);
+            animation: pulse-connected 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        @keyframes pulse-connected {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(0, 204, 136, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(0, 204, 136, 0); }
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 102, 204, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+        }
+        
+        .btn-danger:hover {
+            background: #cc0000;
+        }
+        
+        .btn-success {
+            background: var(--accent);
+        }
+        
+        .btn-success:hover {
+            background: #00aa66;
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+            color: #333;
+        }
+        
+        .btn-warning:hover {
+            background: #e68a00;
+        }
+        
+        .input-group {
+            margin: 15px 0;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--light);
+            font-weight: 500;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            color: var(--light);
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .morse-display {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2em;
+            min-height: 60px;
+            word-break: break-all;
+        }
+        
+        .callsign-display {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: var(--accent);
+            text-align: center;
+            margin: 20px 0;
+            text-shadow: 0 0 10px rgba(0, 204, 136, 0.5);
+        }
+        
+        .country-display {
+            font-size: 1.5em;
+            color: var(--warning);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .info-card {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .info-label {
+            font-size: 0.9em;
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--light);
+        }
+        
+        .audio-visualizer {
+            height: 100px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .waveform {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .log-container {
+            max-height: 300px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .log-entry {
+            padding: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        
+        .log-time {
+            color: #aaa;
+            margin-right: 10px;
+        }
+        
+        .log-callsign {
+            color: var(--accent);
+            font-weight: bold;
+        }
+        
+        .log-country {
+            color: var(--warning);
+        }
+        
+        .keyboard {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin: 20px 0;
+        }
+        
+        .key {
+            padding: 15px;
+            background: rgba(0, 102, 204, 0.2);
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.1s ease;
+        }
+        
+        .key:hover {
+            background: rgba(0, 102, 204, 0.4);
+        }
+        
+        .key:active, .key.active {
+            background: var(--primary);
+            transform: scale(0.95);
+        }
+        
+        .key-dot { grid-column: 1 / 3; }
+        .key-dash { grid-column: 3 / 5; }
+        .key-space { grid-column: 5 / 7; }
+        .key-backspace { grid-column: 1 / 4; }
+        .key-enter { grid-column: 4 / 7; }
+        
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>📻 Complete Morse Code System</h1>
+    
+    <div class="status-bar">
+        <div class="status-indicator">
+            <div class="status-dot" id="statusDot"></div>
+            <span id="statusText">Disconnected</span>
+        </div>
+        <div id="connectionInfo"></div>
+    </div>
+    
+    <div class="container">
+        <!-- Audio Input Panel -->
+        <div class="panel">
+            <h2>🎤 Audio Input & Decoding</h2>
+            
+            <div class="controls">
+                <button class="btn" id="btnMic">
+                    <span>🎤</span> Start Microphone
+                </button>
+                <button class="btn btn-danger" id="btnStopMic" disabled>
+                    <span>⏹️</span> Stop
+                </button>
+                <button class="btn btn-warning" id="btnUpload">
+                    <span>📁</span> Upload Audio
+                </button>
+                <input type="file" id="audioUpload" accept="audio/*" style="display: none;">
+            </div>
+            
+            <div class="input-group">
+                <label>Audio Input Device:</label>
+                <select id="audioDevice"></select>
+            </div>
+            
+            <div class="audio-visualizer" id="audioVisualizer">
+                <canvas class="waveform" id="waveform"></canvas>
+            </div>
+            
+            <h3>Decoded Message:</h3>
+            <div class="morse-display" id="decodedMessage">
+                -- Waiting for audio input --
+            </div>
+            
+            <div class="info-grid">
+                <div class="info-card">
+                    <div class="info-label">Signal Strength</div>
+                    <div class="info-value" id="signalStrength">--</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Noise Level</div>
+                    <div class="info-value" id="noiseLevel">--</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">WPM</div>
+                    <div class="info-value" id="wpmEstimate">--</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Callsign & Country Panel -->
+        <div class="panel">
+            <h2>📡 Callsign Detection</h2>
+            
+            <div class="callsign-display" id="callsignDisplay">--</div>
+            <div class="country-display" id="countryDisplay">--</div>
+            
+            <div class="info-grid">
+                <div class="info-card">
+                    <div class="info-label">Prefix</div>
+                    <div class="info-value" id="prefixDisplay">--</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Confidence</div>
+                    <div class="info-value" id="confidenceDisplay">--%</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Frequency</div>
+                    <div class="info-value" id="frequencyDisplay">--</div>
+                </div>
+            </div>
+            
+            <h3>Activity Log</h3>
+            <div class="log-container" id="activityLog">
+                <div class="log-entry">
+                    <span class="log-time">[00:00:00]</span>
+                    System initialized
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn" id="btnRefreshLogs">
+                    <span>🔄</span> Refresh Logs
+                </button>
+                <button class="btn btn-danger" id="btnClearLogs">
+                    <span>🗑️</span> Clear Logs
+                </button>
+            </div>
+        </div>
+        
+        <!-- Morse Keyboard Panel -->
+        <div class="panel full-width">
+            <h2>⌨️ Morse Keyboard</h2>
+            
+            <div class="keyboard">
+                <div class="key key-dot" id="keyDot">.</div>
+                <div class="key key-dash" id="keyDash">-</div>
+                <div class="key key-space" id="keySpace">SPACE</div>
+                <div class="key key-backspace" id="keyBackspace">BACKSPACE</div>
+                <div class="key key-enter" id="keyEnter">ENTER</div>
+            </div>
+            
+            <div class="input-group">
+                <label>Type Morse Code (use . - or space):</label>
+                <input type="text" id="morseInput" placeholder="Type . for dot, - for dash, space to separate letters">
+            </div>
+            
+            <div class="controls">
+                <button class="btn" id="btnPlayMorse">
+                    <span>▶️</span> Play Morse
+                </button>
+                <button class="btn btn-success" id="btnTransmit">
+                    <span>📡</span> Transmit
+                </button>
+                <button class="btn" id="btnDecodeText">
+                    <span>🔍</span> Decode Text
+                </button>
+                <button class="btn" id="btnClearText">
+                    <span>🗑️</span> Clear
+                </button>
+            </div>
+            
+            <div class="input-group">
+                <label>Text to Transmit:</label>
+                <textarea id="textToTransmit" placeholder="Enter text to transmit as Morse code..."></textarea>
+            </div>
+            
+            <div class="info-grid">
+                <div class="input-group">
+                    <label>WPM Speed:</label>
+                    <input type="range" id="wpmSlider" min="5" max="40" value="20">
+                    <span id="wpmValue">20 WPM</span>
+                </div>
+                <div class="input-group">
+                    <label>Tone Frequency:</label>
+                    <input type="range" id="freqSlider" min="400" max="1200" value="700">
+                    <span id="freqValue">700 Hz</span>
+                </div>
+            </div>
+            
+            <div class="progress-bar" id="transmitProgress">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            
+            <div class="morse-display" id="transmitStatus">
+                Ready to transmit
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // WebSocket connection
+        let ws = null;
+        let isConnected = false;
+        let isRecording = false;
+        let audioContext = null;
+        let audioDevices = [];
+        let currentTransmission = null;
+        
+        // DOM Elements
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const connectionInfo = document.getElementById('connectionInfo');
+        const audioDeviceSelect = document.getElementById('audioDevice');
+        const decodedMessage = document.getElementById('decodedMessage');
+        const callsignDisplay = document.getElementById('callsignDisplay');
+        const countryDisplay = document.getElementById('countryDisplay');
+        const prefixDisplay = document.getElementById('prefixDisplay');
+        const confidenceDisplay = document.getElementById('confidenceDisplay');
+        const frequencyDisplay = document.getElementById('frequencyDisplay');
+        const activityLog = document.getElementById('activityLog');
+        const morseInput = document.getElementById('morseInput');
+        const textToTransmit = document.getElementById('textToTransmit');
+        const wpmSlider = document.getElementById('wpmSlider');
+        const wpmValue = document.getElementById('wpmValue');
+        const freqSlider = document.getElementById('freqSlider');
+        const freqValue = document.getElementById('freqValue');
+        const transmitProgress = document.getElementById('transmitProgress');
+        const progressFill = document.getElementById('progressFill');
+        const transmitStatus = document.getElementById('transmitStatus');
+        const waveformCanvas = document.getElementById('waveform');
+        
+        // Buttons
+        const btnMic = document.getElementById('btnMic');
+        const btnStopMic = document.getElementById('btnStopMic');
+        const btnUpload = document.getElementById('btnUpload');
+        const btnRefreshLogs = document.getElementById('btnRefreshLogs');
+        const btnClearLogs = document.getElementById('btnClearLogs');
+        const btnPlayMorse = document.getElementById('btnPlayMorse');
+        const btnTransmit = document.getElementById('btnTransmit');
+        const btnDecodeText = document.getElementById('btnDecodeText');
+        const btnClearText = document.getElementById('btnClearText');
+        const audioUpload = document.getElementById('audioUpload');
+        
+        // Keyboard keys
+        const keyDot = document.getElementById('keyDot');
+        const keyDash = document.getElementById('keyDash');
+        const keySpace = document.getElementById('keySpace');
+        const keyBackspace = document.getElementById('keyBackspace');
+        const keyEnter = document.getElementById('keyEnter');
+        
+        // Initialize
+        function init() {
+            setupEventListeners();
+            connectWebSocket();
+            loadAudioDevices();
+            setupVisualizer();
+        }
+        
+        // WebSocket connection
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws`;
+            
+            ws = new WebSocket(wsUrl);
+            
+            ws.onopen = () => {
+                isConnected = true;
+                updateStatus('connected', 'Connected to server');
+                addLogEntry('WebSocket connected successfully', 'success');
+            };
+            
+            ws.onmessage = (event) => {
+                try {
+                    const data = JSON.parse(event.data);
+                    handleWebSocketMessage(data);
+                } catch (error) {
+                    console.error('Error parsing WebSocket message:', error);
+                }
+            };
+            
+            ws.onclose = () => {
+                isConnected = false;
+                updateStatus('disconnected', 'Disconnected from server');
+                addLogEntry('WebSocket disconnected', 'error');
+                
+                // Try to reconnect after 3 seconds
+                setTimeout(connectWebSocket, 3000);
+            };
+            
+            ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+                addLogEntry('WebSocket error occurred', 'error');
+            };
+        }
+        
+        // Handle WebSocket messages
+        function handleWebSocketMessage(data) {
+            switch (data.type) {
+                case 'decode_update':
+                    updateDecodingDisplay(data);
+                    break;
+                    
+                case 'typing_update':
+                    // Ignore own typing updates
+                    if (data.client_id && data.client_id !== id(ws)) {
+                        addLogEntry(`Remote typing: ${data.key}`, 'info');
+                    }
+                    break;
+                    
+                case 'audio_tone':
+                    playTone(data.tone, data.duration);
+                    break;
+                    
+                case 'transmit_start':
+                    startTransmissionProgress(data.duration);
+                    transmitStatus.textContent = `Transmitting: ${data.text}`;
+                    break;
+                    
+                case 'transmit_complete':
+                    stopTransmissionProgress();
+                    transmitStatus.textContent = 'Transmission complete';
+                    addLogEntry(`Transmitted: ${data.text}`, 'success');
+                    break;
+                    
+                case 'decode_result':
+                    updateDecodingDisplay(data);
+                    break;
+                    
+                default:
+                    console.log('Unknown message type:', data.type);
+            }
+        }
+        
+        // Update status display
+        function updateStatus(status, message) {
+            statusDot.className = `status-dot ${status}`;
+            statusText.textContent = message;
+            connectionInfo.textContent = new Date().toLocaleTimeString();
+        }
+        
+        // Add log entry
+        function addLogEntry(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            
+            let color = '#ffffff';
+            if (type === 'error') color = '#ff3333';
+            if (type === 'success') color = '#00cc88';
+            if (type === 'warning') color = '#ff9900';
+            if (type === 'callsign') color = '#00ccff';
+            if (type === 'country') color = '#ffcc00';
+            
+            entry.innerHTML = `
+                <span class="log-time">[${timestamp}]</span>
+                <span style="color: ${color}">${message}</span>
+            `;
+            
+            activityLog.appendChild(entry);
+            activityLog.scrollTop = activityLog.scrollHeight;
+        }
+        
+        // Update decoding display
+        function updateDecodingDisplay(data) {
+            decodedMessage.textContent = data.decoded || '--';
+            
+            if (data.callsign) {
+                callsignDisplay.textContent = data.callsign;
+                countryDisplay.textContent = data.country || 'Unknown';
+                prefixDisplay.textContent = data.prefix || '--';
+                confidenceDisplay.textContent = `${Math.round((data.confidence || 0) * 100)}%`;
+                frequencyDisplay.textContent = data.freq || '--';
+                
+                addLogEntry(
+                    `Decoded: ${data.callsign} (${data.country}) - "${data.decoded}"`,
+                    'callsign'
+                );
+            }
+        }
+        
+        // Audio device handling
+        async function loadAudioDevices() {
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+                    throw new Error('Media devices not supported');
+                }
+                
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                audioDevices = devices.filter(device => device.kind === 'audioinput');
+                
+                audioDeviceSelect.innerHTML = '';
+                audioDevices.forEach((device, index) => {
+                    const option = document.createElement('option');
+                    option.value = index;
+                    option.textContent = device.label || `Microphone ${index + 1}`;
+                    audioDeviceSelect.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading audio devices:', error);
+                addLogEntry('Cannot access audio devices', 'error');
+            }
+        }
+        
+        // Start microphone recording
+        async function startMicrophone() {
+            try {
+                const deviceId = audioDevices[audioDeviceSelect.value]?.deviceId;
+                const constraints = {
+                    audio: {
+                        deviceId: deviceId ? { exact: deviceId } : undefined,
+                        echoCancellation: false,
+                        noiseSuppression: false,
+                        autoGainControl: false
+                    }
+                };
+                
+                const stream = await navigator.mediaDevices.getUserMedia(constraints);
+                
+                if (!audioContext) {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                
+                const source = audioContext.createMediaStreamSource(stream);
+                const analyser = audioContext.createAnalyser();
+                analyser.fftSize = 2048;
+                source.connect(analyser);
+                
+                isRecording = true;
+                btnMic.disabled = true;
+                btnStopMic.disabled = false;
+                
+                addLogEntry('Microphone recording started', 'success');
+                
+                // Visualize audio
+                visualizeAudio(analyser);
+                
+            } catch (error) {
+                console.error('Error starting microphone:', error);
+                addLogEntry(`Microphone error: ${error.message}`, 'error');
+            }
+        }
+        
+        // Stop microphone recording
+        function stopMicrophone() {
+            isRecording = false;
+            btnMic.disabled = false;
+            btnStopMic.disabled = true;
+            
+            addLogEntry('Microphone recording stopped', 'warning');
+        }
+        
+        // Setup audio visualizer
+        function setupVisualizer() {
+            waveformCanvas.width = waveformCanvas.parentElement.clientWidth;
+            waveformCanvas.height = waveformCanvas.parentElement.clientHeight;
+        }
+        
+        // Visualize audio waveform
+        function visualizeAudio(analyser) {
+            const canvas = waveformCanvas;
+            const ctx = canvas.getContext('2d');
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            
+            function draw() {
+                if (!isRecording) return;
+                
+                requestAnimationFrame(draw);
+                
+                analyser.getByteTimeDomainData(dataArray);
+                
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#00cc88';
+                ctx.beginPath();
+                
+                const sliceWidth = canvas.width * 1.0 / bufferLength;
+                let x = 0;
+                
+                for (let i = 0; i < bufferLength; i++) {
+                    const v = dataArray[i] / 128.0;
+                    const y = v * canvas.height / 2;
+                    
+                    if (i === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                    
+                    x += sliceWidth;
+                }
+                
+                ctx.lineTo(canvas.width, canvas.height / 2);
+                ctx.stroke();
+            }
+            
+            draw();
+        }
+        
+        // Play tone
+        function playTone(type, duration) {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = parseInt(freqSlider.value);
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration / 1000);
+            
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + duration / 1000);
+            
+            // Visual feedback
+            const key = type === 'dot' ? keyDot : keyDash;
+            key.classList.add('active');
+            setTimeout(() => key.classList.remove('active'), duration);
+        }
+        
+        // Start transmission progress
+        function startTransmissionProgress(duration) {
+            progressFill.style.width = '0%';
+            transmitProgress.style.display = 'block';
+            
+            const startTime = Date.now();
+            const totalTime = duration * 1000; // Convert to milliseconds
+            
+            function updateProgress() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min((elapsed / totalTime) * 100, 100);
+                progressFill.style.width = `${progress}%`;
+                
+                if (progress < 100) {
+                    requestAnimationFrame(updateProgress);
+                }
+            }
+            
+            updateProgress();
+        }
+        
+        // Stop transmission progress
+        function stopTransmissionProgress() {
+            setTimeout(() => {
+                progressFill.style.width = '100%';
+                setTimeout(() => {
+                    transmitProgress.style.display = 'none';
+                }, 500);
+            }, 100);
+        }
+        
+        // Send WebSocket message
+        function sendWebSocketMessage(type, data = {}) {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type, ...data }));
+                return true;
+            }
+            return false;
+        }
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Microphone controls
+            btnMic.addEventListener('click', startMicrophone);
+            btnStopMic.addEventListener('click', stopMicrophone);
+            btnUpload.addEventListener('click', () => audioUpload.click());
+            
+            audioUpload.addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                addLogEntry(`Uploading audio file: ${file.name}`, 'info');
+                
+                // Here you would upload the file to your server
+                // This is a placeholder for the actual implementation
+                setTimeout(() => {
+                    addLogEntry('Audio file uploaded and processing started', 'success');
+                }, 1000);
+            });
+            
+            // Log controls
+            btnRefreshLogs.addEventListener('click', () => {
+                addLogEntry('Logs refreshed', 'info');
+            });
+            
+            btnClearLogs.addEventListener('click', () => {
+                if (confirm('Clear all logs?')) {
+                    activityLog.innerHTML = '<div class="log-entry">[00:00:00] Logs cleared</div>';
+                    addLogEntry('All logs cleared', 'warning');
+                }
+            });
+            
+            // Morse keyboard
+            keyDot.addEventListener('mousedown', () => {
+                morseInput.value += '.';
+                sendWebSocketMessage('keypress', { key: '.' });
+            });
+            
+            keyDash.addEventListener('mousedown', () => {
+                morseInput.value += '-';
+                sendWebSocketMessage('keypress', { key: '-' });
+            });
+            
+            keySpace.addEventListener('click', () => {
+                morseInput.value += ' ';
+                sendWebSocketMessage('keypress', { key: ' ' });
+            });
+            
+            keyBackspace.addEventListener('click', () => {
+                morseInput.value = morseInput.value.slice(0, -1);
+                sendWebSocketMessage('keypress', { key: 'Backspace' });
+            });
+            
+            keyEnter.addEventListener('click', () => {
+                sendWebSocketMessage('decode_request', { text: morseInput.value });
+                morseInput.value = '';
+            });
+            
+            // Morse controls
+            btnPlayMorse.addEventListener('click', () => {
+                const text = textToTransmit.value;
+                if (!text.trim()) {
+                    alert('Please enter text to play');
+                    return;
+                }
+                
+                sendWebSocketMessage('transmit_request', {
+                    text: text,
+                    wpm: parseInt(wpmSlider.value)
+                });
+            });
+            
+            btnTransmit.addEventListener('click', async () => {
+                const text = textToTransmit.value;
+                if (!text.trim()) {
+                    alert('Please enter text to transmit');
+                    return;
+                }
+                
+                // In a real implementation, this would control a radio transmitter
+                addLogEntry(`Transmitting: ${text}`, 'success');
+                
+                // Simulate transmission
+                sendWebSocketMessage('transmit_request', {
+                    text: text,
+                    wpm: parseInt(wpmSlider.value)
+                });
+            });
+            
+            btnDecodeText.addEventListener('click', () => {
+                const text = morseInput.value || textToTransmit.value;
+                if (!text.trim()) {
+                    alert('Please enter text to decode');
+                    return;
+                }
+                
+                sendWebSocketMessage('decode_request', { text: text });
+            });
+            
+            btnClearText.addEventListener('click', () => {
+                morseInput.value = '';
+                textToTransmit.value = '';
+                transmitStatus.textContent = 'Ready to transmit';
+            });
+            
+            // Slider updates
+            wpmSlider.addEventListener('input', () => {
+                wpmValue.textContent = `${wpmSlider.value} WPM`;
+            });
+            
+            freqSlider.addEventListener('input', () => {
+                freqValue.textContent = `${freqSlider.value} Hz`;
+            });
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+                    return;
+                }
+                
+                switch (e.key) {
+                    case '.':
+                        keyDot.click();
+                        break;
+                    case '-':
+                        keyDash.click();
+                        break;
+                    case ' ':
+                        keySpace.click();
+                        break;
+                    case 'Backspace':
+                        keyBackspace.click();
+                        break;
+                    case 'Enter':
+                        keyEnter.click();
+                        break;
+                }
+            });
+            
+            // Window resize
+            window.addEventListener('resize', setupVisualizer);
+        }
+        
+        // Initialize the application
+        init();
+    </script>
+</body>
+</html>
